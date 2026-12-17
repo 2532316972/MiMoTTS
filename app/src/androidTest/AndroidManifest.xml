@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.mimotts.test">
+
+    <!-- instrumented 测试使用本地 HTTP mock server，需要明文通信 -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

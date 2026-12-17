@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      系统夜间模式下的静态启动主题。
+
+      应用自身的配色**不跟随系统**（见 AGENTS.md「深浅主题」），但系统启动画面
+      （Android 12+ SplashScreen）是 system_server 在应用进程起来之前用 manifest 里的
+      静态主题画出来的，运行时 setTheme 改不了它——所以这一层只能跟系统走。
+      系统夜间模式 + 应用深色（最常见组合）时，启动遮罩因此不会再闪一块白。
+    -->
+    <style name="Theme.MiMoTTS" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/background_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/background_dark</item>
+        <item name="android:statusBarColor">@color/background_dark</item>
+        <item name="android:navigationBarColor">@color/background_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+</resources>

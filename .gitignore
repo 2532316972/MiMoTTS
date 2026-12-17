@@ -1,0 +1,64 @@
+*.iml
+.gradle*
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+/app/build
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+hs_err_pid*.log
+replay_pid*.log
+.trae
+.zcode
+.dsh-scope.json
+# 签名配置与密钥库：绝不入库
+keystore.properties
+keystore/
+*.jks
+*.keystore
+node_modules/
+*.mp3
+*.pb
+# 内置克隆参考样本是构建产物的一部分，必须入库（注意：内容实为 RIFF/WAVE）
+!app/src/main/assets/yujie_lazy.mp3
+# API 基准测试结果（可能含响应片段，不入库）
+scripts/bench_results/
+# 脚本生成物（图标、图表等）
+scripts/output/
+# 调试临时产物
+/.git-unstaged.diff
+/ui_dump.xml
+# IDE / 系统
+.vscode/
+# 视频工程与画布生成物：体积大、可由脚本重跑
+/video/
+/video_assets/
+/.drawai-motion/
+/.drawai-cache/
+# Syncthing 文件夹标记与版本备份，每台机器各自不同
+/.stfolder/
+/.stversions/
+*.hprof
+Thumbs.db
+# docs 下的本地参考资料不入库（仅公告系统规范入库）
+/docs/reference/*
+!/docs/reference/announcement-system/
+!/docs/reference/announcement-system/SKILL.md
+/m3jar/
+/.stignore
+/.stignore-shared
+/.stfolder.removed-*/

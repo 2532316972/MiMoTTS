@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      浅色启动主题（出厂默认）。
+
+      Manifest 引用的就是它：冷启动时系统启动画面（Android 12+ SplashScreen）与
+      Compose 首帧之前的窗口背景都由它上色，而这两层都在应用代码跑起来之前/之外绘制，
+      只能靠静态资源决定。深色版本见 values-night/themes.xml 与下面的 Theme.MiMoTTS.Dark。
+    -->
+    <style name="Theme.MiMoTTS" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- 窗口背景不能留空（默认白）：主题是异步读取的，空值会在深色模式下补一个白底 -->
+        <item name="android:windowBackground">@color/background_light</item>
+        <!-- Android 12+ 启动画面背景：缺省取 windowBackground，显式写出来免得被系统换掉 -->
+        <item name="android:windowSplashScreenBackground">@color/background_light</item>
+        <item name="android:statusBarColor">@color/background_light</item>
+        <!-- 导航栏同色：首帧前那一小段窗口底色由系统画，留默认黑色会在底部垫一条黑带 -->
+        <item name="android:navigationBarColor">@color/background_light</item>
+        <!-- 浅底 → 状态栏用深色图标 -->
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!--
+      深色启动主题：MainActivity 在 onCreate 最早期按「上次主题」的同步镜像 setTheme 切到它，
+      保证启动画面消失后的窗口底色立刻是深色（不依赖系统夜间模式）。
+    -->
+    <style name="Theme.MiMoTTS.Dark" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/background_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/background_dark</item>
+        <item name="android:statusBarColor">@color/background_dark</item>
+        <item name="android:navigationBarColor">@color/background_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+</resources>

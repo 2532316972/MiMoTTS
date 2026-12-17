@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- 自动模式需按包名反查阅读 App（uid→包名），本应用为侧载工具，需要全量包可见性 -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <application
+        android:name=".MiMoTTSApplication"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MiMoTTS"
+        android:usesCleartextTraffic="true"
+        android:allowBackup="false"
+        tools:targetApi="34">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.MiMoTTS">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".service.TtsForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="ttsServer" />
+        </service>
+
+        <!-- 系统 TTS 引擎：设置 → 文字转语音输出 中可选择，供阅读 App 等任何客户端经系统 TTS 调用。
+             TtsEngines 以 MATCH_DEFAULT_ONLY 发现引擎，category DEFAULT 必须保留。 -->
+        <service
+            android:name=".tts.MimoTtsEngineService"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.TTS_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- 不再声明 meta-data android.speech.tts：它原本只为给系统设置页提供
+                 「设置」齿轮的 settingsActivity。应用内已无该页（音色统一由首页选择），
+                 系统设置页照旧能选本引擎、能选语言、能试听。 -->
+        </service>
+
+        <!-- 系统 TTS 引擎标准握手（设置页初始化必经）：
+             CheckVoiceData 报告支持的语言（缺它 → 设置页语言列表空、试听按钮灰），
+             GetSampleText 提供试听文本（缺它 → 退回英文兜底句）。
+             两者须与引擎同包（TtsEngines 按 package 解析）。 -->
+        <activity
+            android:name=".tts.CheckVoiceData"
+            android:exported="true"
+            android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.CHECK_TTS_DATA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".tts.GetSampleText"
+            android:exported="true"
+            android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.speech.tts.engine.GET_SAMPLE_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- 预制书任务前台服务：长任务（几十上百次串行请求）期间持唤醒锁 + WiFi 锁并显示进度通知。
+             与 TtsForegroundService 用同一个 specialUse 子类型声明方式（Android 14 起必须声明具体用途）。 -->
+        <service
+            android:name=".service.PrefetchForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="prefetchBooks" />
+        </service>
+
+        <service
+            android:name=".service.LogFloatWindowService"
+            android:exported="false" />
+
+        <!-- 通知使用权服务：不读任何通知，仅用于查询来源 App 的媒体会话播放状态
+             （媒体会话闸门，见 MediaSessionGate）。系统要求调用方持有已启用的
+             NotificationListenerService 才允许 getActiveSessions；exported=true
+             受 BIND_NOTIFICATION_LISTENER_SERVICE 保护（仅系统可绑定）。 -->
+        <service
+            android:name=".audio.MediaSessionWatchService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+
+</manifest>
